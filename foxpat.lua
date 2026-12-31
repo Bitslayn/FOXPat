@@ -3,7 +3,7 @@ ____  ___ __   __
 | __|/ _ \\ \ / /
 | _|| (_) |> w <
 |_|  \___//_/ \_\
-FOX's Patpat v2.4c
+FOX's Patpat v2.4.1
 
 Github: https://github.com/Bitslayn/FOXPat
 ]]
@@ -234,15 +234,19 @@ local handlers = {
 			local uuid = avatar:getUUID()
 			vars.target = target_uuid
 
-			local yesPats, yesHearts
+			local accepted, fields
 			if is_block then
-				yesPats, yesHearts = target_vars.patpat.skull(uuid, pos:unpack())
+				accepted, fields = target_vars.patpat.skull(uuid, pos:unpack())
 			else
-				yesPats, yesHearts = target_vars.patpat.player(uuid)
+				accepted, fields = target_vars.patpat.player(uuid)
 			end
 
 			vars.target = nil
-			return yesPats, yesHearts
+
+			if not accepted then return end
+			if type(fields) ~= "table" then return true end
+
+			return rawget(fields, "yesPats"), rawget(fields, "yesHearts")
 		end,
 	},
 	{
@@ -393,10 +397,10 @@ end
 
 ---Pats this avatar's entity
 ---@param uuid string
----@return boolean yesPats
----@return boolean? yesHearts
+---@return boolean accepted
+---@return table? fields
 function vars.player(uuid)
-	if not validate(uuid) then return false, false end
+	if not validate(uuid) then return false end
 	local yesPats, yesHearts = accept_patter(entity_group, uuid)
 
 	-- Particles aren't created when yesHearts is true (returned from events when immediate_events is enabled)
@@ -404,7 +408,7 @@ function vars.player(uuid)
 		lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox(), player)
 	end
 
-	return yesPats, yesHearts
+	return yesPats, { yesPats = yesPats, yesHearts = yesHearts }
 end
 
 ---Pats one of this avatar's skulls
@@ -412,10 +416,10 @@ end
 ---@param x number
 ---@param y number
 ---@param z number
----@return boolean yesPats
----@return boolean? yesHearts
+---@return boolean accepted
+---@return table? fields
 function vars.skull(uuid, x, y, z)
-	if not validate(uuid) then return false, false end
+	if not validate(uuid) then return false end
 	local pos = vectors.vec3(x, y, z):floor()
 	local yesPats, yesHearts = accept_patter(skull_group, uuid, pos)
 
@@ -424,7 +428,7 @@ function vars.skull(uuid, x, y, z)
 		lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5), world.getBlockState(pos))
 	end
 
-	return yesPats, yesHearts
+	return yesPats, { yesPats = yesPats, yesHearts = yesHearts }
 end
 
 -- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
