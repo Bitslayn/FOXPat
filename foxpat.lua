@@ -3,7 +3,7 @@ ____  ___ __   __
 | __|/ _ \\ \ / /
 | _|| (_) |> w <
 |_|  \___//_/ \_\
-FOX's Patpat v2.4b
+FOX's Patpat v2.4c
 
 Github: https://github.com/Bitslayn/FOXPat
 ]]
@@ -87,7 +87,8 @@ end
 ---Creates a single heart particle around the position within the bounding box size.
 ---@param pos Vector3
 ---@param size Vector3
-function lib.action.create_particle(pos, size)
+---@param target BlockState|Entity
+function lib.action.create_particle(pos, size, target)
 	local offset = vec(math.random(), math.random(), math.random()) - vec(0.5, 0, 0.5)
 	particles:newParticle("heart", offset * size + pos)
 end
@@ -290,7 +291,7 @@ local function try_patting(target)
 	if type(target) == "LivingEntityAPI" then ---@cast target LivingEntity
 		target_uuid = target:getUUID()
 
-		lib.action.create_particle(target:getPos(client.getFrameTime()), target:getBoundingBox())
+		lib.action.create_particle(target:getPos(client.getFrameTime()), target:getBoundingBox(), target)
 		lib.action.swing_arm()
 
 		pings.foxpat_entity(client.uuidToIntArray(target_uuid))
@@ -325,9 +326,9 @@ local function try_patting(target)
 
 				if yesHearts then
 					if is_block then
-						lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5))
+						lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5), target)
 					else
-						lib.action.create_particle(pos, target --[[@as Entity]]:getBoundingBox())
+						lib.action.create_particle(pos, target --[[@as Entity]]:getBoundingBox(), target)
 					end
 				end
 
@@ -400,7 +401,7 @@ function vars.player(uuid)
 
 	-- Particles aren't created when yesHearts is true (returned from events when immediate_events is enabled)
 	if yesPats and not yesHearts then
-		lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox())
+		lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox(), player)
 	end
 
 	return yesPats, yesHearts
@@ -420,7 +421,7 @@ function vars.skull(uuid, x, y, z)
 
 	-- Particles aren't created when yesHearts is true (returned from events when immediate_events is enabled)
 	if yesPats and not yesHearts then
-		lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5))
+		lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5), world.getBlockState(pos))
 	end
 
 	return yesPats, yesHearts
