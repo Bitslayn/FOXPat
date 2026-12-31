@@ -78,7 +78,7 @@ function lib.action.swing_arm()
 end
 
 -- Uses cherry leaves instead of heart particle, and inflates the area size by 0.5 blocks. Also creates 3 particles per pat instead of 1.
-function foxpat.action.create_particle(pos, size)
+function foxpat.action.create_particle(pos, size, target)
 	size = size + 0.5
 
 	for _ = 1, 3 do
