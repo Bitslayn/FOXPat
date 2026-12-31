@@ -34,9 +34,36 @@ Calling `table.insert` allows you to register an event function.
 ```lua
 local foxpat = require("foxpat")
 
--- From foxpat.events, index the subcategory, then the event type
+-- Create the each_pat event, indexing into foxpat.events.entity
 table.insert(foxpat.events.entity.each_pat, function(patter)
 	sounds:playSound("minecraft:entity.fox.ambient", player:getPos(), 0.5)
+end)
+```
+
+The `each_pat` event can return whether you want the patter to swing their arm or spawn particles on you. These features are only enabled with `immediate_events` set to true.
+
+By default, returning nothing will allow pats but deny hearts
+
+- yesPats: The first return from an event allows for allowing or denying pats *or swinging for old protocols*. Returning nil here defaults to true. A single **false** returned from any each_pat event called will **deny patting.**
+- yesHearts: The second return from an event allows for allowing or denying pat particles. Returning nil here defaults to false. A single **true** returned from any each_pat event called will **allow particles.**
+
+```lua
+local foxpat = require("foxpat")
+
+-- Enable immediate_events
+foxpat.config.immediate_events = true
+
+-- Create the each_pat event
+table.insert(foxpat.events.entity.each_pat, function(patter)
+	-- Deny pats from the patter if they aren't looking at you
+	if patter:getTargetedEntity() ~= player then return false, nil end
+
+	sounds:playSound("minecraft:entity.fox.ambient", player:getPos(), 0.5)
+end)
+
+table.insert(foxpat.events.entity.each_pat, function(patter)
+	-- Allow the patter to spawn their own particles
+	return nil, true
 end)
 ```
 

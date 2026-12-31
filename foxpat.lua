@@ -3,7 +3,7 @@ ____  ___ __   __
 | __|/ _ \\ \ / /
 | _|| (_) |> w <
 |_|  \___//_/ \_\
-FOX's Patpat v2.3c
+FOX's Patpat v2.4
 
 Github: https://github.com/Bitslayn/FOXPat
 ]]
@@ -38,6 +38,11 @@ lib.config = {
 	---Amount of ticks to wait before expiring a pat
 	expire_time = 15,
 
+	---Runs pat events immediately rather than in a queue, enabling returning from the each_pat event.
+	---
+	---Not recommended unless it's explicitly needed as this consumes patter instructions!!!
+	immediate_events = false,
+
 	---Whether the patter's uuid should be validated. False by default as this breaks compatibility with older modern pat scripts.
 	validate = false,
 }
@@ -49,7 +54,7 @@ lib.events = {}
 ---@field on_pat fun()[] This event gets called *once* when anyone starts patting.
 ---@field on_unpat fun()[] This event gets called *once* when your last patter stops patting.
 ---@field while_pat fun()[] This event gets called every tick while being patted.
----@field each_pat fun(patter: Player)[] This event gets called for every individual pat received.
+---@field each_pat (fun(patter: Player): yesPats: boolean?, yesHearts: boolean?)[] This event gets called for every individual pat received.
 lib.events.entity = {
 	on_pat = {},
 	on_unpat = {},
@@ -61,7 +66,7 @@ lib.events.entity = {
 ---@field on_pat fun()[] This event gets called *once* when anyone starts patting.
 ---@field on_unpat fun()[] This event gets called *once* when your last patter stops patting.
 ---@field while_pat fun()[] This event gets called every tick while being patted.
----@field each_pat fun(patter: Player, pos: Vector3)[] This event gets called for every individual pat received.
+---@field each_pat (fun(patter: Player, pos: Vector3): yesPats: boolean?, yesHearts: boolean?)[] This event gets called for every individual pat received.
 lib.events.skull = {
 	on_pat = {},
 	on_unpat = {},
@@ -88,6 +93,8 @@ function lib.action.create_particle(pos, size)
 end
 
 ---This action gets called whenever someone not in your whitelist pats you.
+---
+---This does NOT get called when pats are cancelled from the each_pat event
 ---@param patter Player
 function lib.action.failed_pat(patter)
 	-- if host:isHost() then
@@ -112,10 +119,22 @@ end
 ---Calls all functions in the table.
 ---@param list function[]
 ---@param ... unknown
+---@return boolean yesPats
+---@return boolean? yesHearts
 local function call_events(list, ...)
+	--[[
+	yesPats - If at least one event returns false here, pats will be disallowed. Nil is assumed as true, as events don't get called for non-whitelisted
+	yesHearts - If at least one event returns true here, hearts will be allowed. Nil is assumed as false.
+	]]
+
+	local noPats, yesHearts
 	for i = 1, #list do
-		list[i](...)
+		local yesPats, _yesHearts = list[i](...)
+		noPats = noPats or yesPats == false
+		yesHearts = yesHearts or _yesHearts
 	end
+
+	return not noPats, yesHearts
 end
 
 ---Registers a process which counts down all patter timers and calls the appropriate events.
@@ -170,17 +189,33 @@ end
 ---@param group FOXPat.Group
 ---@param uuid string
 ---@param ... any
+---@return boolean yesPats
+---@return boolean? yesHearts
 local function accept_patter(group, uuid, ...)
 	if not group.timers[uuid] then
 		if group.counter == 0 then
-			queue_events(group.events.on_pat)
+			if lib.config.immediate_events then
+				call_events(group.events.on_pat)
+			else
+				queue_events(group.events.on_pat)
+			end
 			tick_patters(group)
 		end
 		group.counter = group.counter + 1
 	end
 
+	if group.event == events.skull_render then
+		assert(...)
+	end
+
 	group.timers[uuid] = lib.config.expire_time
-	queue_events(group.events.each_pat, world.getEntity(uuid), ...)
+
+	if lib.config.immediate_events then
+		return call_events(group.events.each_pat, world.getEntity(uuid), ...)
+	else
+		queue_events(group.events.each_pat, world.getEntity(uuid), ...)
+		return true
+	end
 end
 
 --#ENDREGION --=================================================================================================================
@@ -357,12 +392,18 @@ end
 
 ---Pats this avatar's entity
 ---@param uuid string
----@return boolean accepted
+---@return boolean yesPats
+---@return boolean? yesHearts
 function vars.player(uuid)
-	if not validate(uuid) then return false end
-	accept_patter(entity_group, uuid)
-	lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox())
-	return true
+	if not validate(uuid) then return false, false end
+	local yesPats, yesHearts = accept_patter(entity_group, uuid)
+
+	-- Particles aren't created when yesHearts is true (returned from events when immediate_events is enabled)
+	if yesPats and not yesHearts then
+		lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox())
+	end
+
+	return yesPats, yesHearts
 end
 
 ---Pats one of this avatar's skulls
@@ -370,23 +411,31 @@ end
 ---@param x number
 ---@param y number
 ---@param z number
----@return boolean accepted
+---@return boolean yesPats
+---@return boolean? yesHearts
 function vars.skull(uuid, x, y, z)
-	if not validate(uuid) then return false end
+	if not validate(uuid) then return false, false end
 	local pos = vectors.vec3(x, y, z):floor()
-	accept_patter(skull_group, uuid, pos)
-	lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5))
-	return true
+	local yesPats, yesHearts = accept_patter(skull_group, uuid, pos)
+
+	-- Particles aren't created when yesHearts is true (returned from events when immediate_events is enabled)
+	if yesPats and not yesHearts then
+		lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5))
+	end
+
+	return yesPats, yesHearts
 end
 
--- Backport patpat.player(): yesPats -> petpet(): noPats, noHearts
+-- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
 
 avatar:store("petpet", function(uuid)
-	return not vars.player(uuid), true
+	local yesPats, yesHearts = vars.player(uuid)
+	return not yesPats, not yesHearts
 end)
 
 avatar:store("petpet.playerHead", function(uuid, _, x, y, z)
-	return not vars.skull(uuid, x, y, z), true
+	local yesPats, yesHearts = vars.skull(uuid, x, y, z)
+	return not yesPats, not yesHearts
 end)
 
 avatar:store("patpat.noHearts", true)
