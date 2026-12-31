@@ -3,7 +3,7 @@ ____  ___ __   __
 | __|/ _ \\ \ / /
 | _|| (_) |> w <
 |_|  \___//_/ \_\
-FOX's Patpat v2.4
+FOX's Patpat v2.4b
 
 Github: https://github.com/Bitslayn/FOXPat
 ]]
@@ -233,15 +233,15 @@ local handlers = {
 			local uuid = avatar:getUUID()
 			vars.target = target_uuid
 
-			local yesPats
+			local yesPats, yesHearts
 			if is_block then
-				yesPats = target_vars.patpat.skull(uuid, pos:unpack())
+				yesPats, yesHearts = target_vars.patpat.skull(uuid, pos:unpack())
 			else
-				yesPats = target_vars.patpat.player(uuid)
+				yesPats, yesHearts = target_vars.patpat.player(uuid)
 			end
 
 			vars.target = nil
-			return yesPats, false
+			return yesPats, yesHearts
 		end,
 	},
 	{
