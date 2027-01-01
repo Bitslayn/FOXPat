@@ -15,19 +15,18 @@ Github: https://github.com/Bitslayn/FOXPat/tree/DIY
 local pat_events = {
 	---@type fun(patter_uuid: string): accepted: boolean
 	accept_incoming = function(patter_uuid) end,
+
 	---@type fun(patter_uuid: string): yesPats: boolean, yesHearts: boolean
 	entity_pat = function(patter_uuid) end,
+
 	---@type fun(patter_uuid: string, pos: Vector3): yesPats: boolean, yesHearts: boolean
 	skull_pat = function(patter_uuid, pos) end,
+
 	---@type fun(pattee_uuid: string)
-	swing_arm = function(pattee_uuid)
-		host:swingArm()
-	end,
+	swing_arm = function(pattee_uuid) end,
+
 	---@type fun(root_pos: Vector3, hitbox_size: Vector3, pattee_uuid: string)
-	create_particle = function(root_pos, hitbox_size, pattee_uuid)
-		local offset = vec(math.random(), math.random(), math.random()) - vec(0.5, 0, 0.5)
-		particles:newParticle("heart", offset * hitbox_size + root_pos)
-	end,
+	create_particle = function(root_pos, hitbox_size, pattee_uuid) end,
 }
 
 --#ENDREGION --=================================================================================================================
@@ -35,6 +34,7 @@ local pat_events = {
 --==============================================================================================================================
 
 --[[Handles:
+	- Creating avatar store functions
 	- Receiving pats
 	- Calling pat events
 ]]
