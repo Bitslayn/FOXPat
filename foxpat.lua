@@ -5,7 +5,7 @@ ____  ___ __   __
 |_|  \___//_/ \_\
 FOX's Patpat v2.4.1
 
-Github: https://github.com/Bitslayn/FOXPat
+Github: https://github.com/Bitslayn/FOXPat/tree/main
 ]]
 
 --==============================================================================================================================
