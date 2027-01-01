@@ -48,7 +48,7 @@ After you've downloaded `diypat.lua` and moved it to your avatar, add these defa
 > Just returning true in your `accept_incoming` event will allow anyone to pat you! See [Whitelist](#whitelist) for a whitelist snippet.
 
 > [!CAUTION]
-> Setting the same event will overwrite the previous event!
+> Trying to create duplicate events will overwrite the previous event!
 
 ```lua
 local diypat = require("diypat")
