@@ -50,7 +50,7 @@ After you've downloaded `diypat.lua` and moved it to your avatar, add these defa
 ```lua
 local diypat = require("diypat")
 
-function diypat.accept_incoming()
+function diypat.accept_incoming(patter_uuid)
 	return true
 end
 
@@ -88,6 +88,8 @@ Expects 1 return:
 
 ```lua
 function diypat.accept_incoming()
+	return true
+end
 ```
 
 ## entity_pat
@@ -101,6 +103,14 @@ Expects 2 returns:
 - `yesPats`: Returning true as the first return accepts the pat. Returning nil or false denies it.
 - `yesHearts`: Returning true as the second return allows particles spawned by the patter on you.
 
+```lua
+function diypat.entity_pat(patter_uuid)
+	local yesPats, yesHearts = true, true
+
+	return yesPats, yesHearts
+end
+```
+
 ## skull_pat
 
 Event called each time someone pats one of your player skulls after their pat is accepted by `accept_incoming`.
@@ -113,11 +123,25 @@ Expects 2 returns:
 - `yesPats`: Returning true as the first return accepts the pat. Returning nil or false denies it.
 - `yesHearts`: Returning true as the second return allows particles spawned by the patter on your skull.
 
+```lua
+function diypat.skull_pat(patter_uuid, pos)
+	local yesPats, yesHearts = true, true
+
+	return yesPats, yesHearts
+end
+```
+
 ## swing_arm
 
 Event called each time you pat something else.
 
 This event has no callbacks or returns.
+
+```lua
+function diypat.swing_arm()
+	host:swingArm()
+end
+```
 
 ## create_particle
 
@@ -127,6 +151,13 @@ Gives 3 values as event callbacks:
 - `root_pos`: The first callback is the world position at the bottom center of your pattee.
 - `hitbox_size`: The second callback is the total hitbox or bounding box size of your pattee.
 - `pattee_uuid`: The third callback is your pattee's uuid as a string.
+
+```lua
+function diypat.create_particle(root_pos, hitbox_size, pattee_uuid)
+	local offset = vec(math.random(), math.random(), math.random()) - vec(0.5, 0, 0.5)
+	particles:newParticle("heart", offset * hitbox_size + root_pos)
+end
+```
 
 # Useful snippets
 
