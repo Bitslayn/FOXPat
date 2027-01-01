@@ -308,6 +308,7 @@ Lazily checks the hit position of the patter patting you, denying patting if the
 ```lua
 function diypat.entity_pat(patter_uuid)
 	local _, hit_pos = world.getEntity(patter_uuid):getTargetedEntity()
+	if not hit_pos then return false, false end
 	local yesPats = (player:getPos() - hit_pos):length() > 1.35
 	if not yesPats then return false, false end
 
