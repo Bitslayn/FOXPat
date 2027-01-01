@@ -13,7 +13,7 @@ Github: https://github.com/Bitslayn/FOXPat/tree/DIY
 --==============================================================================================================================
 
 local pat_events = {
-	---@type fun(patter_uuid: string): yesPats: boolean
+	---@type fun(patter_uuid: string): accepted: boolean
 	accept_incoming = function(patter_uuid) end,
 
 	---@type fun(patter_uuid: string): yesPats: boolean, yesHearts: boolean
@@ -52,10 +52,9 @@ local function validate_uuid(patter_uuid)
 end
 
 ---Pats this avatar's entity
----@type fun(patter_uuid: string): yesPats: boolean, fields: {yesHearts: boolean?}?
+---@type fun(patter_uuid: string): yesPats: boolean?, fields: {yesHearts: boolean?}?
 function vars.player(patter_uuid)
-	if not validate_uuid(patter_uuid) then return false end
-	if not pat_events.accept_incoming(patter_uuid) then return false end
+	if not (validate_uuid(patter_uuid) and pat_events.accept_incoming(patter_uuid)) then return end
 
 	local yesPats, yesHearts = pat_events.entity_pat(patter_uuid)
 	if yesPats and not yesHearts then
@@ -66,10 +65,9 @@ function vars.player(patter_uuid)
 end
 
 ---Pats one of this avatar's skulls
----@type fun(patter_uuid: string, x: integer, y: integer, z: integer): yesPats: boolean, fields: {yesHearts: boolean?}?
+---@type fun(patter_uuid: string, x: integer, y: integer, z: integer): yesPats: boolean?, fields: {yesHearts: boolean?}?
 function vars.skull(patter_uuid, x, y, z)
-	if not validate_uuid(patter_uuid) then return false end
-	if not pat_events.accept_incoming(patter_uuid) then return false end
+	if not (validate_uuid(patter_uuid) and pat_events.accept_incoming(patter_uuid)) then return end
 
 	local pos = vectors.vec3(x, y, z):floor()
 
@@ -81,7 +79,7 @@ function vars.skull(patter_uuid, x, y, z)
 	return yesPats, { yesHearts = yesHearts }
 end
 
--- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
+-- Backport patpat.player(): yesPats: boolean?, {yesHearts: boolean?} -> petpet(): noPats: boolean?, noHearts: boolean?
 
 avatar:store("petpet", function(uuid)
 	local yesPats, fields = vars.player(uuid)
