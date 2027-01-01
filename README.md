@@ -29,7 +29,7 @@ The incoming library holds a function for validating the uuid, 2 functions store
 
 # Events
 
-DIYPat exposes a few events. The following is possible with events alone, and snippets of these are given:
+DIYPat exposes a few events. The following is possible with events alone, and snippets of these are given in [Useful snippets](#useful-snippets):
 
 - Running multiple functions through an event
 - Adding a custom whitelist/blacklist handler
