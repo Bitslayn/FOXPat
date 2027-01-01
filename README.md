@@ -298,3 +298,19 @@ function diypat.swing_arm()
 	pat_animation:play()
 end
 ```
+
+## Allow only head pats
+
+Find and overwrite your `entity_pat` event with this snippet.
+
+Lazily checks the hit position of the patter patting you, denying patting if they aren't looking at your head.
+
+```lua
+function diypat.entity_pat(patter_uuid)
+	local _, hit_pos = world.getEntity(patter_uuid):getTargetedEntity()
+	local yesPats = (player:getPos() - hit_pos):length() > 1.35
+	if not yesPats then return false, false end
+
+	return yesPats, true
+end
+```
