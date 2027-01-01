@@ -1,100 +1,126 @@
-# FOXPat
+# FOXPat (DIY)
 
-FOXPat is a simple modern pat protocol with a whitelist. FOXPat lets you configure:
+*Now with 300 less lines of code!*
 
-- Whitelist
-- Events
-- Actions
+DIYPat is a branch of FOXPat without these features:
+- Patter expiry ticking (on_pat, on_unpat, while_pat events)
+- Support for multiple events
+- Whitelist system
+- Event queuing
+- Configs other than events
 
-# Whitelist
+The only features found in this branch:
+- 100% support for old and modern pat protocols
+- UUID validation
+- Incoming pat acceptor event
+- Skull and entity pat events
+- Custom particle and swing events
 
-You can give other players consent to pat you through your whitelist. Whitelists support names or uuids, and can optionally be treated as a blacklist.
+# Outline
 
-```lua
-local foxpat = require("foxpat")
+DIYPat, like FOXPat, is split into the outgoing library and incoming library separated by regions.
 
-foxpat.config.whitelist = {
-	Steve = true,
-	["8667ba71-b85a-4004-af54-457a9734eed7"] = true,
-}
-foxpat.config.use_blacklist = false
-```
+The outgoing library holds 2 ping functions, a function for calling patter avatar store functions, and a function for patting the target every 3 ticks.
+
+The incoming library holds a function for validating the uuid, 2 functions stored to avatar store for patters to pat you, and avatar store functions for old pat script compatibility.
 
 # Events
 
-You can create events that fire whenever someone pats you. Events are split into two subcategories, `entity` and `skull`. The included events are:
+DIYPat exposes a few events. The following is possible with events alone, and snippets of these are given:
 
-- `on_pat` - This event gets called *once* when anyone starts patting.
-- `on_unpat` - This event gets called *once* when your last patter stops patting.
-- `while_pat` - This event gets called every tick while being patted.
-- `each_pat` - This event gets called for every individual pat received.
+- Running multiple functions through an event
+- Adding a custom whitelist/blacklist handler
+- Calling a function whenever you start or stop being patted
+- Restricting patting to a certain part of your body
+- Allowing other players to spawn particles on you
+- Making a looping pat animation stop playing when you stop patting
 
-Calling `table.insert` allows you to register an event function.
+This is an inexhaustive list, though it is encouraged to modify the pat script directly for anything not possible with events.
 
-```lua
-local foxpat = require("foxpat")
+## Setting up events
 
--- Create the each_pat event, indexing into foxpat.events.entity
-table.insert(foxpat.events.entity.each_pat, function(patter)
-	sounds:playSound("minecraft:entity.fox.ambient", player:getPos(), 0.5)
-end)
-```
+After you've downloaded `diypat.lua` and moved it to your avatar, add these defaults to another script in your avatar.
 
-The `each_pat` event can return whether you want the patter to swing their arm or spawn particles on you. These features are only enabled with `immediate_events` set to true.
-
-By default, returning nothing will allow pats but deny hearts
-
-- yesPats: The first return from an event allows for allowing or denying pats *or swinging for old protocols*. Returning nil here defaults to true. A single **false** returned from any each_pat event called will **deny patting.**
-- yesHearts: The second return from an event allows for allowing or denying pat particles. Returning nil here defaults to false. A single **true** returned from any each_pat event called will **allow particles.**
+> [!IMPORTANT]
+> Just returning true in your `accept_incoming` event will allow anyone to pat you! Read further for a whitelist snippet.
 
 ```lua
-local foxpat = require("foxpat")
+local diypat = require("diypat")
 
--- Enable immediate_events
-foxpat.config.immediate_events = true
-
--- Create the each_pat event
-table.insert(foxpat.events.entity.each_pat, function(patter)
-	-- Deny pats from the patter if they aren't looking at you
-	if patter:getTargetedEntity() ~= player then return false, nil end
-
-	sounds:playSound("minecraft:entity.fox.ambient", player:getPos(), 0.5)
-end)
-
-table.insert(foxpat.events.entity.each_pat, function(patter)
-	-- Allow the patter to spawn their own particles
-	return nil, true
-end)
-```
-
-# Actions
-
-Actions are functions which let you control how your player reacts to being patted or patting something.
-
-```lua
--- Uses a BlockBench animation for swinging instead of the vanilla swing action.
-function lib.action.swing_arm()
-	animations.model.pat:play()
+function diypat.accept_incoming()
+	return true
 end
 
--- Uses cherry leaves instead of heart particle, and inflates the area size by 0.5 blocks. Also creates 3 particles per pat instead of 1.
-function foxpat.action.create_particle(pos, size, target)
-	size = size + 0.5
+function diypat.entity_pat(patter_uuid)
+	local yesPats, yesHearts = true, true
 
-	for _ = 1, 3 do
-		local offset = vec(math.random(), math.random(), math.random()) - vec(0.5, 0, 0.5)
-		particles:newParticle("cherry_leaves", offset * size + pos)
-	end
+	return yesPats, yesHearts
 end
 
--- Prints and plays a sound whenever a non-whitelisted player tries patting you
-function foxpat.action.failed_pat(patter)
-	if host:isHost() then
-		print(patter:getName() .. " tried to pat you but isn't whitelisted")
-	end
+function diypat.skull_pat(patter_uuid, pos)
+	local yesPats, yesHearts = true, true
 
-	sounds:playSound("minecraft:entity.skeleton.ambient", player:getPos())
+	return yesPats, yesHearts
+end
+
+function diypat.swing_arm()
+	host:swingArm()
+end
+
+function diypat.create_particle(root_pos, hitbox_size, pattee_uuid)
+	local offset = vec(math.random(), math.random(), math.random()) - vec(0.5, 0, 0.5)
+	particles:newParticle("heart", offset * hitbox_size + root_pos)
 end
 ```
 
-Of course, if there are any features that FOXPat doesn't support that you need, you are free to modify FOXPat in any way you'd like. FOXPat is, by design, a simple script with only the bare minimum features required.
+## accept_incoming
+
+Event called each time someone attempts to pat you.
+
+Gives 1 value as an event callback:
+- `patter_uuid`: The first callback is the patter's uuid as a string.
+
+Expects 1 return:
+- `accepted`: Returning true will accept the pat.
+
+```lua
+function diypat.accept_incoming()
+```
+
+## entity_pat
+
+Event called each time someone pats your player after their pat is accepted by `accept_incoming`.
+
+Gives 1 value as an event callback:
+- `patter_uuid`: The first callback is the patter's uuid as a string.
+
+Expects 2 returns:
+- `yesPats`: Returning true as the first return accepts the pat. Returning nil or false denies it.
+- `yesHearts`: Returning true as the second return allows particles spawned by the patter on you.
+
+## skull_pat
+
+Event called each time someone pats one of your player skulls after their pat is accepted by `accept_incoming`.
+
+Gives 2 values as event callbacks:
+- `patter_uuid`: The first callback is the patter's uuid as a string.
+- `pos`: The second callback is the block position of the skull being patted.
+
+Expects 2 returns:
+- `yesPats`: Returning true as the first return accepts the pat. Returning nil or false denies it.
+- `yesHearts`: Returning true as the second return allows particles spawned by the patter on your skull.
+
+## swing_arm
+
+Event called each time you pat something else.
+
+This event has no callbacks or returns.
+
+## create_particle
+
+Event called each time you are patted by someone, or you pat something which allows you to create particles on it.
+
+Gives 3 values as event callbacks:
+- `root_pos`: The first callback is the world position at the bottom center of your pattee.
+- `hitbox_size`: The second callback is the total hitbox or bounding box size of your pattee.
+- `pattee_uuid`: The third callback is your pattee's uuid as a string.
