@@ -434,13 +434,15 @@ end
 -- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
 
 avatar:store("petpet", function(uuid)
-	local yesPats, yesHearts = vars.player(uuid)
-	return not yesPats, not yesHearts
+	local _, fields = vars.player(uuid)
+	if not fields then return end
+	return not fields.yesPats, not fields.yesHearts
 end)
 
 avatar:store("petpet.playerHead", function(uuid, _, x, y, z)
-	local yesPats, yesHearts = vars.skull(uuid, x, y, z)
-	return not yesPats, not yesHearts
+	local _, fields = vars.skull(uuid, x, y, z)
+	if not fields then return end
+	return not fields.yesPats, not fields.yesHearts
 end)
 
 avatar:store("patpat.noHearts", true)
