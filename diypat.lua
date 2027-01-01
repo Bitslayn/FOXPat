@@ -113,9 +113,9 @@ local old_keys = { player = "petpet", skull = "petpet.playerHead" }
 ---Calls avatar var functions and processes returns
 ---@type fun(mode: "player"|"skull", pattee_uuid: string?, x: integer?, y: integer?, z: integer?): yesPats: boolean?, yesHearts: boolean?
 local function send_pat(mode, pattee_uuid, x, y, z)
-	if not pattee_uuid then return end
-
 	local target_vars = world.avatarVars()[pattee_uuid]
+	if not target_vars then return end
+
 	if target_vars.patpat then -- Modern
 		vars.target = pattee_uuid
 		local _, yesPats, yesHearts = pcall(function()
