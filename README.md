@@ -224,3 +224,45 @@ function diypat.accept_incoming(patter_uuid)
 	return not is_blacklisted(patter_uuid) -- Take note of the `not` here
 end
 ```
+
+## on_pat, on_unpat, while_pat
+
+Find and overwrite your `entity_pat` event with this snippet.
+
+```lua
+local function on_pat()
+
+end
+
+local function on_unpat()
+
+end
+
+local function while_pat()
+
+end
+
+local expire_time = 0
+function events.tick()
+	expire_time = expire_time - 1
+	if expire_time < 0 then return end
+
+	while_pat()
+
+	if expire_time == 0 then
+		on_unpat()
+	end
+end
+
+function diypat.entity_pat(patter_uuid)
+	local yesPats, yesHearts = true, true
+
+	if expire_time < 0 then
+		on_pat()
+	end
+
+	expire_time = 15
+
+	return yesPats, yesHearts
+end
+```
