@@ -45,7 +45,7 @@ This is an inexhaustive list, though it is encouraged to modify the pat script d
 After you've downloaded `diypat.lua` and moved it to your avatar, add these defaults to another script in your avatar.
 
 > [!IMPORTANT]
-> Just returning true in your `accept_incoming` event will allow anyone to pat you! Read further for a whitelist snippet.
+> Just returning true in your `accept_incoming` event will allow anyone to pat you! See [Whitelist](#whitelist) for a whitelist snippet.
 
 ```lua
 local diypat = require("diypat")
