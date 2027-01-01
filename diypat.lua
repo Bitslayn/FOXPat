@@ -13,7 +13,7 @@ Github: https://github.com/Bitslayn/FOXPat/tree/DIY
 --==============================================================================================================================
 
 local pat_events = {
-	---@type fun(patter_uuid: string): accepted: boolean
+	---@type fun(patter_uuid: string): yesPats: boolean
 	accept_incoming = function(patter_uuid) end,
 
 	---@type fun(patter_uuid: string): yesPats: boolean, yesHearts: boolean
@@ -52,7 +52,7 @@ local function validate_uuid(patter_uuid)
 end
 
 ---Pats this avatar's entity
----@type fun(patter_uuid: string): accepted: boolean, fields: {yesPats: boolean?, yesHearts: boolean?}?
+---@type fun(patter_uuid: string): yesPats: boolean, fields: {yesHearts: boolean?}?
 function vars.player(patter_uuid)
 	if not validate_uuid(patter_uuid) then return false end
 	if not pat_events.accept_incoming(patter_uuid) then return false end
@@ -62,11 +62,11 @@ function vars.player(patter_uuid)
 		pat_events.create_particle(player:getPos(), player:getBoundingBox(), avatar:getUUID())
 	end
 
-	return true, { yesPats = yesPats, yesHearts = yesHearts }
+	return yesPats, { yesHearts = yesHearts }
 end
 
 ---Pats one of this avatar's skulls
----@type fun(patter_uuid: string, x: integer, y: integer, z: integer): accepted: boolean, fields: {yesPats: boolean?, yesHearts: boolean?}?
+---@type fun(patter_uuid: string, x: integer, y: integer, z: integer): yesPats: boolean, fields: {yesHearts: boolean?}?
 function vars.skull(patter_uuid, x, y, z)
 	if not validate_uuid(patter_uuid) then return false end
 	if not pat_events.accept_incoming(patter_uuid) then return false end
@@ -78,7 +78,7 @@ function vars.skull(patter_uuid, x, y, z)
 		pat_events.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5), avatar:getUUID())
 	end
 
-	return true, { yesPats = yesPats, yesHearts = yesHearts }
+	return yesPats, { yesHearts = yesHearts }
 end
 
 -- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
@@ -119,10 +119,8 @@ local function send_pat(mode, pattee_uuid, x, y, z)
 	if target_vars.patpat then -- Modern
 		vars.target = pattee_uuid
 		local _, yesPats, yesHearts = pcall(function()
-			local accepted, fields = target_vars.patpat[mode](avatar:getUUID(), x, y, z)
-			if not accepted then return end
-			if type(fields) ~= "table" then return true end
-			return rawget(fields, "yesPats"), rawget(fields, "yesHearts")
+			local yesPats, fields = target_vars.patpat[mode](avatar:getUUID(), x, y, z)
+			return yesPats, type(fields) == "table" and fields.yesHearts
 		end)
 		vars.target = nil
 
