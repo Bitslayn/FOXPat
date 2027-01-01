@@ -1,5 +1,8 @@
 # FOXPat (DIY)
 
+> [!WARNING]
+> Just downloading `diypat.lua` isn't enough! Read [Setting up events](#setting-up-events) for a snippet, or read into the events to learn how to use DIYPat
+
 *Now with 300 less lines of code!*
 
 DIYPat is a branch of FOXPat without these features:
