@@ -170,6 +170,8 @@ These snippets are written for your convenience.
 
 This snippet is for demonstrational purposes only. For cases where functions exist in multiple scripts throughout your avatar, it may be a good idea to write a pat handler script.
 
+Calls multiple functions inside your event function.
+
 ```lua
 local function squish()
 	spring:applyForce(vec(0, -0.1, 0))
@@ -188,6 +190,8 @@ end
 ## Whitelist
 
 Find and overwrite your `accept_incoming` event with this snippet.
+
+Checks the patter against a whitelist before allowing them to pat you or a skull.
 
 ```lua
 local whitelist = {
@@ -209,6 +213,8 @@ end
 
 Find and overwrite your `accept_incoming` event with this snippet.
 
+Checks the patter against a blacklist before allowing them to pat you or a skull.
+
 ```lua
 local blacklist = {
 	["18af3143-5056-4122-9c8c-9d3eb956c407"] = true,
@@ -229,6 +235,8 @@ end
 
 Find and overwrite your `entity_pat` event with this snippet.
 
+Adds on_pat, on_unpat, and while_pat functions which get called on a 15 tick timer.
+
 ```lua
 local function on_pat()
 
@@ -242,14 +250,14 @@ local function while_pat()
 
 end
 
-local expire_time = 0
+local pat_expire_time = 0
 function events.tick()
-	expire_time = expire_time - 1
-	if expire_time < 0 then return end
+	pat_expire_time = pat_expire_time - 1
+	if pat_expire_time < 0 then return end
 
 	while_pat()
 
-	if expire_time == 0 then
+	if pat_expire_time == 0 then
 		on_unpat()
 	end
 end
@@ -257,12 +265,36 @@ end
 function diypat.entity_pat(patter_uuid)
 	local yesPats, yesHearts = true, true
 
-	if expire_time < 0 then
+	if pat_expire_time < 0 then
 		on_pat()
 	end
 
-	expire_time = 15
+	pat_expire_time = 15
 
 	return yesPats, yesHearts
+end
+```
+
+## Automatically stop looping animation
+
+Find and overwrite your `swing_arm` event with this snippet.
+
+Automatically stop playing your swinging animation 20 ticks after you stop patting. This is an animation you create in Blockbench and index yourself https://figura-wiki.pages.dev/tutorials/Animations
+
+```lua
+local pat_animation = animations.model.pat_animation
+
+local animation_expire_time = 0
+function events.tick()
+	animation_expire_time = animation_expire_time - 1
+	if animation_expire_time == 0 then 
+		pat_animation:stop()
+	end
+end
+
+function diypat.swing_arm()
+	animation_expire_time = 20
+
+	pat_animation:play()
 end
 ```
