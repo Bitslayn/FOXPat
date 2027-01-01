@@ -143,6 +143,7 @@ function pings.pat_entity(a, b, c, d)
 
 	local pattee_uuid = client.intUUIDToString(a, b, c, d)
 	local entity = world.getEntity(pattee_uuid)
+	if not entity then return end
 
 	if not entity:isPlayer() then
 		pat_events.swing_arm(pattee_uuid)
