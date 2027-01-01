@@ -127,3 +127,47 @@ Gives 3 values as event callbacks:
 - `root_pos`: The first callback is the world position at the bottom center of your pattee.
 - `hitbox_size`: The second callback is the total hitbox or bounding box size of your pattee.
 - `pattee_uuid`: The third callback is your pattee's uuid as a string.
+
+# Useful snippets
+
+These snippets are written for your convenience.
+
+## Whitelist
+
+Find and overwrite your `accept_incoming` with this snippet.
+
+```lua
+local whitelist = {
+	["18af3143-5056-4122-9c8c-9d3eb956c407"] = true,
+	JohnFigura = true,
+}
+
+local function is_whitelisted(uuid)
+	local entity = world.getEntity(uuid)
+	return entity and whitelist[entity:getName()] or whitelist[uuid]
+end
+
+function diypat.accept_incoming(patter_uuid)
+	return is_whitelisted(patter_uuid)
+end
+```
+
+## Blacklist
+
+Find and overwrite your `accept_incoming` with this snippet.
+
+```lua
+local blacklist = {
+	["18af3143-5056-4122-9c8c-9d3eb956c407"] = true,
+	JohnFigura = true,
+}
+
+local function is_blacklisted(uuid)
+	local entity = world.getEntity(uuid)
+	return entity and blacklist[entity:getName()] or blacklist[uuid]
+end
+
+function diypat.accept_incoming(patter_uuid)
+	return not is_blacklisted(patter_uuid) -- Take note of the `not` here
+end
+```
