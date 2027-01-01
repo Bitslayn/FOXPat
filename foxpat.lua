@@ -3,9 +3,9 @@ ____  ___ __   __
 | __|/ _ \\ \ / /
 | _|| (_) |> w <
 |_|  \___//_/ \_\
-FOX's FOXPat (DIY)
+FOX's Patpat (DIY)
 
-Github: https://github.com/Bitslayn/FOXPat
+Github: https://github.com/Bitslayn/FOXPat/tree/DIY
 ]]
 
 --==============================================================================================================================
