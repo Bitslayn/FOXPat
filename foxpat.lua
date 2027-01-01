@@ -408,7 +408,7 @@ function vars.player(uuid)
 		lib.action.create_particle(player:getPos(client.getFrameTime()), player:getBoundingBox(), player)
 	end
 
-	return yesPats, { yesPats = yesPats, yesHearts = yesHearts }
+	return yesPats, { yesHearts = yesHearts }
 end
 
 ---Pats one of this avatar's skulls
@@ -428,21 +428,19 @@ function vars.skull(uuid, x, y, z)
 		lib.action.create_particle(pos + vec(0.5, 0, 0.5), vec(0.5, 0.5, 0.5), world.getBlockState(pos))
 	end
 
-	return yesPats, { yesPats = yesPats, yesHearts = yesHearts }
+	return yesPats, { yesHearts = yesHearts }
 end
 
--- Backport patpat.player(): yesPats, yesHearts -> petpet(): noPats, noHearts
+-- Backport patpat.player(): yesPats: boolean?, {yesHearts: boolean?} -> petpet(): noPats: boolean?, noHearts: boolean?
 
 avatar:store("petpet", function(uuid)
-	local _, fields = vars.player(uuid)
-	if not fields then return end
-	return not fields.yesPats, not fields.yesHearts
+	local yesPats, fields = vars.player(uuid)
+	return not yesPats, fields and not fields.yesHearts
 end)
 
 avatar:store("petpet.playerHead", function(uuid, _, x, y, z)
-	local _, fields = vars.skull(uuid, x, y, z)
-	if not fields then return end
-	return not fields.yesPats, not fields.yesHearts
+	local yesPats, fields = vars.skull(uuid, x, y, z)
+	return not yesPats, fields and not fields.yesHearts
 end)
 
 avatar:store("patpat.noHearts", true)
