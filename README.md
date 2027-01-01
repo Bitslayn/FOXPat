@@ -47,6 +47,9 @@ After you've downloaded `diypat.lua` and moved it to your avatar, add these defa
 > [!IMPORTANT]
 > Just returning true in your `accept_incoming` event will allow anyone to pat you! See [Whitelist](#whitelist) for a whitelist snippet.
 
+> [!CAUTION]
+> Setting the same event will overwrite the previous event!
+
 ```lua
 local diypat = require("diypat")
 
@@ -163,9 +166,28 @@ end
 
 These snippets are written for your convenience.
 
+## Multiple functions, one event
+
+This snippet is for demonstrational purposes only. For cases where functions exist in multiple scripts throughout your avatar, it may be a good idea to write a pat handler script.
+
+```lua
+local function squish()
+	spring:applyForce(vec(0, -0.1, 0))
+end
+
+local function yip()
+	sounds:playSound("minecraft:entity.fox.ambient", pos, 0.5, (math.random() - 0.5) * 0.2 + 1)
+end
+
+local function diypat.entity_pat(patter_uuid)
+	squish()
+	yip()
+end
+```
+
 ## Whitelist
 
-Find and overwrite your `accept_incoming` with this snippet.
+Find and overwrite your `accept_incoming` event with this snippet.
 
 ```lua
 local whitelist = {
@@ -185,7 +207,7 @@ end
 
 ## Blacklist
 
-Find and overwrite your `accept_incoming` with this snippet.
+Find and overwrite your `accept_incoming` event with this snippet.
 
 ```lua
 local blacklist = {
